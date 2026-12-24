@@ -1,4 +1,4 @@
-// Proxy admin ke /memory, /backup, dan /restore di bot. Body diteruskan sebagai stream
+// Proxy admin ke /memory, /backup, /restore, dan /delete di bot. Body diteruskan sebagai stream
 // supaya backup besar tidak ditampung dulu di server web.
 import auth from "../../../lib/auth.js";
 import bots from "../../../lib/bots.js";
@@ -61,5 +61,43 @@ export async function POST(request: Request) {
     return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return fail("Bot tidak bisa dihubungi atau terlalu lama merespons.", 502);
+  }
+}
+
+const TABLES = ["tsundere_sessions", "tsundere_backups", "command_log"];
+
+// Hapus baris terpilih: body { table, keys: string[] }, diteruskan ke POST /delete di bot.
+export async function DELETE(request: Request) {
+  const fail = (error: string, status: number) => Response.json({ error }, { status });
+  if (!auth.isAuthed({ headers: { cookie: request.headers.get("cookie") ?? "" } })) {
+    return fail("Belum login.", 401);
+  }
+  const picked = bots.pickBot(new URL(request.url).searchParams.get("botId"));
+  if (!picked.bot) return fail(picked.error!, picked.code!);
+
+  const body = await request.json().catch(() => null);
+  const table = body?.table;
+  const keys = body?.keys;
+  const valid =
+    TABLES.includes(table) &&
+    Array.isArray(keys) &&
+    keys.length > 0 &&
+    keys.length <= 500 &&
+    keys.every((k) => typeof k === "string" && k !== "");
+  if (!valid) return fail("Parameter tidak valid.", 400);
+
+  try {
+    const r = await bots.botFetch(picked.bot, `/delete?${new URLSearchParams({ botId: picked.bot.id })}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ table, keys }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (r.status === 404) return fail("Bot belum mendukung hapus (endpoint /delete belum ada).", 502);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return fail(d.error || `Bot membalas ${r.status}.`, 502);
+    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return fail("Bot tidak bisa dihubungi.", 502);
   }
 }
