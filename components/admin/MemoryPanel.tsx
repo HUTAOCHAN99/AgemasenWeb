@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 
 const TABLES = ["tsundere_sessions", "tsundere_backups", "command_log"];
+const PAGE_SIZES = [25, 50, 100, 500, 1000];
 type Row = Record<string, string | null>;
 type Data = { columns: string[]; rows: Row[]; total: number; pageSize: number; pk: string };
 const btn = "rounded-full border border-ag-line px-4 py-1.5 text-xs hover:border-ag-pink hover:text-ag-pink disabled:opacity-40";
@@ -17,6 +18,7 @@ export function MemoryPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
   const [botId, setBotId] = useState("");
   const [table, setTable] = useState(TABLES[0]);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [data, setData] = useState<Data | null>(null);
   const [row, setRow] = useState<Row | null>(null);
   const [error, setError] = useState("");
@@ -66,14 +68,14 @@ export function MemoryPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
     setData(null);
     setRow(null);
     setSelected([]);
-    get({ table, page: String(page) })
+    get({ table, page: String(page), pageSize: String(pageSize) })
       .then((d) => live && setData(d))
       .catch((e) => live && setError(e.message || a.errLoad));
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [botId, table, page, version]);
+  }, [botId, table, page, pageSize, version]);
 
   async function importSql(file: File) {
     setNotice(null);
@@ -106,20 +108,24 @@ export function MemoryPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
     if (!window.confirm(`${a.memDeleteConfirm}\n\n${selected.length} × ${table} → ${label}`)) return;
     setBusy(true);
     try {
-      const r = await fetch(query({}), {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ table, keys: selected }),
-      });
-      if (r.status === 401) onUnauthorized();
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
+      // API menerima maksimal 500 baris per permintaan, jadi dikirim bertahap.
+      for (let i = 0; i < selected.length; i += 500) {
+        const r = await fetch(query({}), {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ table, keys: selected.slice(i, i + 500) }),
+        });
+        if (r.status === 401) onUnauthorized();
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+      }
       setNotice({ ok: true, text: a.memDeleteDone });
       // Kalau seluruh baris di halaman terakhir terhapus, mundur satu halaman.
       if (allSelected && page > 1 && page >= pages) setPage(page - 1);
       else setVersion((v) => v + 1);
     } catch (e) {
       setNotice({ ok: false, text: (e instanceof Error && e.message) || a.memDeleteFail });
+      setVersion((v) => v + 1); // sebagian batch mungkin sudah terhapus
     } finally {
       setBusy(false);
     }
@@ -169,11 +175,19 @@ export function MemoryPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
           <p role="status" className="mt-8 text-sm text-ag-muted">{a.loading}</p>
         ) : (
           <>
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-ag-muted">
             {selected.length > 0 && (
-              <button type="button" className={btn + " mt-6 border-ag-pink text-ag-pink"} disabled={busy} onClick={deleteSelected}>
+              <button type="button" className={btn + " border-ag-pink text-ag-pink"} disabled={busy} onClick={deleteSelected}>
                 {busy ? a.loading : `${a.memDelete} (${selected.length})`}
               </button>
             )}
+              <label className="ml-auto flex items-center gap-2">
+                {a.memPerPage}
+                <select className={btn + " bg-ag-ink text-ag-muted"} value={pageSize} disabled={busy} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+                  {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+            </div>
             <div className="mt-6 overflow-x-auto rounded-[6px] border border-ag-line">
               <table className="w-full whitespace-nowrap text-left text-xs">
                 <thead className="text-ag-muted">

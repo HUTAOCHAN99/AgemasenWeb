@@ -17,6 +17,8 @@ export async function GET(request: Request) {
   q.set("botId", picked.bot.id);
   const download = q.has("download");
   try {
+    const size = Number(q.get("pageSize"));
+    if (!download && !q.has("key") && size > 0) return await getPage(picked.bot, q, Math.min(size, 1000));
     const r = await bots.botFetch(picked.bot, `${download ? "/backup" : "/memory"}?${q}`, {
       signal: AbortSignal.timeout(download ? 55000 : 10000),
     });
@@ -30,6 +32,36 @@ export async function GET(request: Request) {
   } catch {
     return Response.json({ error: "Bot tidak bisa dihubungi." }, { status: 502 });
   }
+}
+
+// Bot bisa saja mengabaikan pageSize (mis. tetap 25 baris). Kalau begitu,
+// beberapa halaman bot diambil lalu digabung jadi satu halaman sebesar `size`.
+async function getPage(bot: object, q: URLSearchParams, size: number) {
+  const start = (Math.max(1, Number(q.get("page")) || 1) - 1) * size;
+  const load = async (page: number) => {
+    const params = new URLSearchParams(q);
+    params.set("page", String(page));
+    const r = await bots.botFetch(bot, `/memory?${params}`, { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`Bot membalas ${r.status}.`);
+    return r.json();
+  };
+
+  const first = await load(1);
+  const step: number = first.pageSize;
+  if (!step) throw new Error("Balasan bot tidak valid.");
+  const from = Math.floor(start / step) + 1;
+  const to = Math.min(Math.ceil((start + size) / step), Math.ceil(first.total / step));
+  const rows: Record<string, string | null>[] = [];
+  // Maksimal 5 permintaan sekaligus supaya bot tidak kewalahan.
+  for (let p = from; p <= to; p += 5) {
+    const batch = Array.from({ length: Math.min(5, to - p + 1) }, (_, i) => (p + i === 1 ? first : load(p + i)));
+    for (const d of await Promise.all(batch)) rows.push(...d.rows);
+  }
+  const offset = start - (from - 1) * step;
+  return Response.json(
+    { ...first, rows: rows.slice(offset, offset + size), pageSize: size },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 // Vercel menolak body di atas 4,5 MB.
