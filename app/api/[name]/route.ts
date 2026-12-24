@@ -2,16 +2,16 @@
 // di dalam Next.js, tanpa mengubah isi file handler maupun lib/auth.js.
 // Admin tetap memanggil URL yang sama: /api/login, /api/stats, /api/logout.
 import type { NextRequest } from "next/server";
-import detail from "../../../api/detail.js";
-import language from "../../../api/language.js";
-import login from "../../../api/login.js";
-import logout from "../../../api/logout.js";
-import pulse from "../../../api/pulse.js";
-import qr from "../../../api/qr.js";
-import session from "../../../api/session.js";
-import stats from "../../../api/stats.js";
-import subscription from "../../../api/subscription.js";
-import toggle from "../../../api/toggle.js";
+import detail from "../../../handlers/detail.js";
+import language from "../../../handlers/language.js";
+import login from "../../../handlers/login.js";
+import logout from "../../../handlers/logout.js";
+import pulse from "../../../handlers/pulse.js";
+import qr from "../../../handlers/qr.js";
+import session from "../../../handlers/session.js";
+import stats from "../../../handlers/stats.js";
+import subscription from "../../../handlers/subscription.js";
+import toggle from "../../../handlers/toggle.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

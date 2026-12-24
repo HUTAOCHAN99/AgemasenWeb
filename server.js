@@ -1,4 +1,4 @@
-// Server lokal: melayani public/ dan menjalankan handler di api/ (meniru Vercel).
+// Server lokal: melayani public/ dan menjalankan handler di handlers/ (meniru Vercel).
 // Jalankan: node server.js   -> http://localhost:3001
 const http = require("http");
 const fs = require("fs");
@@ -23,7 +23,7 @@ http.createServer(async (req, res) => {
 
   if (p.startsWith("/api/")) {
     const name = p.slice(5);
-    if (!/^[a-z]+$/.test(name) || !fs.existsSync(path.join(__dirname, "api", name + ".js"))) {
+    if (!/^[a-z]+$/.test(name) || !fs.existsSync(path.join(__dirname, "handlers", name + ".js"))) {
       res.writeHead(404); return res.end();
     }
     req.query = Object.fromEntries(url.searchParams);
@@ -32,7 +32,7 @@ http.createServer(async (req, res) => {
     if ((req.headers["content-type"] || "").includes("json")) { try { req.body = JSON.parse(raw); } catch { req.body = {}; } }
     res.status = (c) => { res.statusCode = c; return res; };
     res.json = (o) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(o)); };
-    try { await require("./api/" + name + ".js")(req, res); }
+    try { await require("./handlers/" + name + ".js")(req, res); }
     catch (e) { console.error(e); if (!res.headersSent) res.status(500).json({ error: "Error server." }); }
     return;
   }
