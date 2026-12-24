@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { Navbar, type AdminNav } from "@/components/Navbar";
 import { Dashboard, type Stats, type Tab } from "@/components/admin/Dashboard";
 import { LoginCard } from "@/components/admin/LoginCard";
+import { MemoryPanel } from "@/components/admin/MemoryPanel";
 import { QrPanel } from "@/components/admin/QrPanel";
 import type { SubInfo } from "@/components/admin/Subscription";
 
@@ -13,8 +14,8 @@ type View = "checking" | "login" | "dash";
 
 // "qr" berdiri sendiri (tidak lewat Dashboard) supaya tetap bisa dipakai
 // saat bot belum login / /api/stats belum bisa memuat data.
-type AdminTab = Tab | "qr";
-const TABS: readonly AdminTab[] = ["overview", "system", "groups", "users", "qr"];
+type AdminTab = Tab | "qr" | "memory";
+const TABS: readonly AdminTab[] = ["overview", "system", "groups", "users", "qr", "memory"];
 const tabFromHash = (): AdminTab => {
   const h = window.location.hash.slice(1);
   return (TABS as readonly string[]).includes(h) ? (h as AdminTab) : "overview";
@@ -126,6 +127,7 @@ export function AdminApp() {
             { key: "groups", label: t.admin.navGroups },
             { key: "users", label: t.admin.navUsers },
             { key: "qr", label: t.admin.navQr },
+            { key: "memory", label: t.admin.navMemory },
           ]
         : [],
     active: tab,
@@ -150,6 +152,8 @@ export function AdminApp() {
     content = <LoginCard onLogin={load} />;
   } else if (tab === "qr") {
     content = <QrPanel onUnauthorized={() => setView("login")} />;
+  } else if (tab === "memory") {
+    content = <MemoryPanel onUnauthorized={() => setView("login")} />;
   } else {
     content = <Dashboard
         data={data}
