@@ -1,5 +1,6 @@
 import {
   Download,
+  GraduationCap,
   ImageUpscale,
   Images,
   MessageCircleHeart,
@@ -21,13 +22,14 @@ export type Feature = {
 
 // Sumber: menu !menu di AgemasenBot (src/i18n/locales/id.menu.js).
 export const features: Feature[] = [
-  { key: "sticker", commands: ["!s", "!meme", "!smeme", "!sbrat", "!gifbrat", "!schat", "!togif", "!toimg"], icon: Sticker },
-  { key: "downloader", commands: ["!dl", "!dlr"], icon: Download },
-  { key: "hd", commands: ["!hd"], icon: ImageUpscale },
-  { key: "search", commands: ["!img", "!pin", "!gif", "!next", "!id"], icon: Images },
+  { key: "sticker", commands: ["!s", "!meme", "!smeme", "!sbrat", "!gifbrat", "!schat", "!togif", "!toimg", "!toraw", "!tovid", "!tomp3"], icon: Sticker },
+  { key: "downloader", commands: ["!dl", "!dlr", "!dlt"], icon: Download },
+  { key: "hd", commands: ["!hd", "!rmbg"], icon: ImageUpscale },
+  { key: "search", commands: ["!img", "!pin", "!pixiv", "!gif", "!next", "!id"], icon: Images },
   { key: "uma", commands: ["!trainer", "!club", "!threshold", "!leaderboard"], icon: Trophy },
   { key: "articles", commands: ["!artikel", "!ringkas"], icon: Newspaper },
-  { key: "chat", commands: ["!lupain"], icon: MessageCircleHeart },
+  { key: "chat", commands: ["!lupain", "!riwayat", "!muat"], icon: MessageCircleHeart },
+  { key: "learn", commands: ["!toefl", "!jlpt", "!quiz"], icon: GraduationCap },
   { key: "tools", commands: ["!groupinfo", "!online", "!botstatus", "!langganan", "!lang", "!ping"], icon: Wrench },
 ];
 

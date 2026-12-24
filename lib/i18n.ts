@@ -21,6 +21,7 @@ export type FeatureKey =
   | "uma"
   | "articles"
   | "chat"
+  | "learn"
   | "tools";
 
 const id = {
@@ -68,7 +69,7 @@ const id = {
   about: {
     label: "About Agemasen",
     heading: ["Not just", "a bot."],
-    lead: "Agemasen mengumpulkan alat harian di satu chat: stiker, unduhan, foto HD, pencarian gambar, sampai ringkasan obrolan grup.",
+    lead: "Agemasen mengumpulkan alat harian di satu chat: stiker, unduhan, foto HD, pencarian gambar, ringkasan PDF, sampai kuis dan latihan bahasa.",
     body: "Semuanya jalan langsung dari WhatsApp, di grup maupun chat pribadi. Sifatnya galak, tapi selalu bantuin.",
     stats: {
       commands: { label: "Commands", note: "Ketik !menu untuk daftar terbaru." },
@@ -96,20 +97,22 @@ const id = {
       sticker: {
         title: "Sticker & Meme",
         description:
-          "Ubah gambar atau video jadi stiker, tulis teks meme, atau bikin stiker chat dan brat (termasuk yang animasi).",
+          "Bikin stiker, meme, stiker chat, dan brat (bisa animasi dan bersuara), plus ubah ke GIF, gambar, video, atau MP3.",
       },
       downloader: {
         title: "Downloader",
-        description: "Tempel link, bot kirim videonya balik ke chat.",
+        description:
+          "Tempel link, bot kirim video, audio, foto, atau isi thread-nya ke chat.",
       },
       hd: {
-        title: "HD Photo",
-        description: "Foto kecil atau buram dipertajam jadi HD.",
+        title: "AI Photo Tools",
+        description:
+          "Pertajam foto buram jadi HD atau hapus background-nya.",
       },
       search: {
         title: "Image & GIF Search",
         description:
-          "Cari dari Safebooru, Pinterest, dan Tenor tanpa keluar dari WhatsApp.",
+          "Cari dari Safebooru, Pinterest, Pixiv, dan Tenor tanpa keluar dari WhatsApp.",
       },
       uma: {
         title: "Uma Musume",
@@ -124,7 +127,12 @@ const id = {
       chat: {
         title: "Tsundere Chat",
         description:
-          "Ngobrol dengan AI berkarakter tsundere yang ingat konteks obrolan dan isi PDF.",
+          "Ngobrol dengan AI tsundere yang ingat konteks. Obrolan lama bisa dilihat dan dimuat lagi.",
+      },
+      learn: {
+        title: "Belajar & Kuis",
+        description:
+          "Latihan TOEFL dan JLPT, plus kuis pengetahuan umum dan tebak anime.",
       },
       tools: {
         title: "Group & Settings",
@@ -451,7 +459,7 @@ const en: Dict = {
   about: {
     label: "About Agemasen",
     heading: ["Not just", "a bot."],
-    lead: "Agemasen brings your everyday tools into one chat: stickers, downloads, HD photos, image search, even summaries of group conversations.",
+    lead: "Agemasen brings your everyday tools into one chat: stickers, downloads, HD photos, image search, PDF summaries, plus quizzes and language practice.",
     body: "It all runs right inside WhatsApp, in groups and private chats alike. Feisty, but always helpful.",
     stats: {
       commands: { label: "Commands", note: "Type !menu for the latest list." },
@@ -479,20 +487,22 @@ const en: Dict = {
       sticker: {
         title: "Sticker & Meme",
         description:
-          "Turn images or videos into stickers, add meme captions, or make chat and brat stickers (animated ones too).",
+          "Make stickers, memes, chat and brat stickers (animated and with sound too), and convert to GIF, image, video, or MP3.",
       },
       downloader: {
         title: "Downloader",
-        description: "Paste a link and the bot sends the video back to your chat.",
+        description:
+          "Paste a link and the bot sends the video, audio, photos, or whole thread to your chat.",
       },
       hd: {
-        title: "HD Photo",
-        description: "Small or blurry photos get sharpened into HD.",
+        title: "AI Photo Tools",
+        description:
+          "Sharpen blurry photos into HD or remove their background.",
       },
       search: {
         title: "Image & GIF Search",
         description:
-          "Search Safebooru, Pinterest, and Tenor without leaving WhatsApp.",
+          "Search Safebooru, Pinterest, Pixiv, and Tenor without leaving WhatsApp.",
       },
       uma: {
         title: "Uma Musume",
@@ -507,7 +517,12 @@ const en: Dict = {
       chat: {
         title: "Tsundere Chat",
         description:
-          "Chat with a tsundere AI character that remembers your conversation and PDF contents.",
+          "Chat with a tsundere AI that remembers context. Old conversations can be viewed and restored.",
+      },
+      learn: {
+        title: "Learning & Quiz",
+        description:
+          "Practice TOEFL and JLPT, plus general knowledge and anime quizzes.",
       },
       tools: {
         title: "Group & Settings",

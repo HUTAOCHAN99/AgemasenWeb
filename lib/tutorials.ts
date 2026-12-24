@@ -22,13 +22,15 @@ export type Tutorials = Record<FeatureKey, CommandTutorial[]>;
 const id: Tutorials = {
   sticker: [
     {
-      cmd: "!s",
-      summary: "Ubah foto, GIF, video, atau stiker jadi stiker biasa tanpa teks.",
+      cmd: "!s [opsi]",
+      summary: "Ubah foto, GIF, video, atau stiker jadi stiker tanpa teks.",
       steps: [
-        "Kirim medianya dengan caption !s.",
-        "Atau kirim medianya dulu, lalu reply pesan itu dengan !s.",
+        "Kirim medianya dengan caption !s, atau reply medianya dengan !s.",
+        "Rasio bawaan 1:1. Tambahkan --16:9, --4:3, atau --d (rasio asli).",
+        "Mau bersuara? Tambahkan --a. Suara diambil dari video, atau dari VN terbaru di chat.",
       ],
-      example: ["!s"],
+      example: ["!s", "!s --d", "!s --a"],
+      tip: "Stiker bersuara butuh WhatsApp versi terbaru. Suara maksimal 10 detik.",
     },
     {
       cmd: "!meme <teks>",
@@ -107,24 +109,45 @@ const id: Tutorials = {
       example: ["!toimg"],
       tip: "Kalau stikernya animasi, yang diambil hanya frame pertama.",
     },
+    {
+      cmd: "!toraw",
+      summary: "Pisahkan stiker bersuara jadi video dan audio.",
+      steps: [
+        "Reply stiker bersuaranya dengan !toraw.",
+      ],
+      example: ["!toraw"],
+    },
+    {
+      cmd: "!tovid",
+      summary: "Ubah stiker bersuara jadi video bersuara.",
+      steps: [
+        "Reply stiker bersuaranya dengan !tovid.",
+      ],
+      example: ["!tovid"],
+    },
+    {
+      cmd: "!tomp3",
+      summary: "Ubah video, VN, atau audio jadi file MP3.",
+      steps: [
+        "Reply medianya dengan !tomp3, atau kirim video dengan caption !tomp3.",
+      ],
+      example: ["!tomp3"],
+      tip: "Batas 100MB dan 30 menit.",
+    },
   ],
 
   downloader: [
     {
-      cmd: "!dl <link>",
-      summary:
-        "Download video atau audio dari YouTube, TikTok, Instagram, Facebook, Bilibili, X/Twitter, dan situs lain yang didukung.",
+      cmd: "!dl <link> [mp3] [resolusi] [doc]",
+      summary: "Download video atau audio dari YouTube, TikTok, Instagram, Facebook, Bilibili, X/Twitter, dan situs lain yang didukung.",
       steps: [
-        "Salin link videonya.",
-        "Kirim !dl lalu tempel link-nya.",
-        "Mau audio saja atau video saja? Tambahkan mp3 atau mp4 setelah link. Bawaannya video.",
-        "Kalau link-nya ternyata postingan foto (carousel Instagram atau slideshow TikTok), bot otomatis mengirim semua fotonya satu per satu, plus musiknya jika ada.",
+        "Kirim !dl lalu link-nya, atau reply pesan berisi link dengan !dl.",
+        "Tambahkan mp3 untuk audio saja. Resolusi bawaan 720p, bisa 1080p, 1440p, atau 2160p.",
+        "Tambahkan doc untuk dikirim sebagai dokumen.",
+        "Link postingan foto otomatis dikirim semua fotonya.",
       ],
-      example: [
-        "!dl https://youtu.be/xxxxxxxxxxx",
-        "!dl https://youtu.be/xxxxxxxxxxx mp3",
-      ],
-      tip: "Batas ukuran file 95MB.",
+      example: ["!dl https://youtu.be/xxxxxxxxxxx mp3", "!dl https://youtu.be/xxxxxxxxxxx 1080p doc"],
+      tip: "Batas file 200MB. Di atas sekitar 90MB dikirim sebagai dokumen.",
     },
     {
       cmd: "!dlr <link>",
@@ -136,6 +159,16 @@ const id: Tutorials = {
       ],
       example: ["!dlr https://www.instagram.com/p/xxxxxxxxxxx"],
       tip: "Lebih cepat dari !dl kalau kamu sudah tahu link-nya foto. Untuk video atau reel biasa tetap pakai !dl. Postingan Facebook berisi foto saja tidak didukung.",
+    },
+    {
+      cmd: "!dlt <link>",
+      summary: "Download satu thread X/Twitter atau Threads: semua teks, foto, dan videonya.",
+      steps: [
+        "Kirim !dlt lalu link postingannya.",
+        "Teks digabung berurutan, lalu medianya dikirim satu per satu.",
+      ],
+      example: ["!dlt https://x.com/user/status/xxxxxxxxxxx"],
+      tip: "Maksimal 20 media per thread, 95MB per file.",
     },
   ],
 
@@ -152,6 +185,15 @@ const id: Tutorials = {
       example: ["!hd", "!hd 2x", "!hd 4x"],
       tip: "Kalau skalanya salah ketik, bot membalas dengan pilihan yang tersedia.",
     },
+    {
+      cmd: "!rmbg",
+      summary: "Hapus background gambar.",
+      steps: [
+        "Kirim gambar dengan caption !rmbg, atau reply gambarnya.",
+        "Hasil dikirim sebagai dokumen PNG supaya tetap transparan.",
+      ],
+      example: ["!rmbg"],
+    },
   ],
 
   search: [
@@ -159,11 +201,11 @@ const id: Tutorials = {
       cmd: "!img <tag>",
       summary: "Cari gambar dari Safebooru berdasarkan tag.",
       steps: [
-        "Kirim !img lalu tag-nya. Untuk banyak kata, pakai garis bawah seperti di contoh.",
-        "Kalau tag terlalu umum, bot menampilkan daftar pilihan. Balas dengan angkanya.",
-        "Tiap hasil punya Kode Sesi (angka). Siapa pun di grup boleh mengetik angka itu untuk lanjut ke gambar lain dari pencarian yang sama.",
+        "Kirim !img lalu namanya, boleh pakai spasi. Beberapa karakter dipisah koma.",
+        "Kalau muncul daftar tag, reply dengan angkanya.",
+        "Mau banyak sekaligus? Tambahkan #jumlah di akhir (maksimal 100, mulai 10 dikirim sebagai .zip).",
       ],
-      example: ["!img umamusume", "!img tokai_teio_(umamusume)"],
+      example: ["!img special week", "!img special week, silence suzuka #5"],
     },
     {
       cmd: "!pin <keyword>",
@@ -174,6 +216,17 @@ const id: Tutorials = {
       ],
       example: ["!pin sunset aesthetic", "!pin desain kamar minimalis"],
       tip: "Memakai pencarian internal Pinterest, bukan API resmi, jadi sesekali bisa gagal. Coba lagi beberapa saat kemudian.",
+    },
+    {
+      cmd: "!pixiv <keyword>",
+      summary: "Cari ilustrasi di Pixiv (mode aman, konten dewasa disaring).",
+      steps: [
+        "Kirim !pixiv lalu keyword-nya.",
+        "Lanjut dengan !next atau Kode Sesi.",
+        "Tambahkan #jumlah di akhir untuk banyak gambar sekaligus.",
+      ],
+      example: ["!pixiv special week", "!pixiv landscape #5"],
+      tip: "Bukan API resmi, jadi sesekali bisa gagal.",
     },
     {
       cmd: "!gif <keyword>",
@@ -187,14 +240,13 @@ const id: Tutorials = {
     },
     {
       cmd: "!next",
-      summary:
-        "Lanjut ke hasil berikutnya dari pencarian !img, !pin, atau !gif terakhir.",
+      summary: "Lanjut ke hasil berikutnya dari pencarian !img, !pin, !pixiv, atau !gif.",
       steps: [
-        "Lakukan pencarian dulu dengan !img, !pin, atau !gif.",
-        "Ketik !next, atau langsung ketik Kode Sesi-nya.",
+        "Lakukan pencarian dulu.",
+        "Ketik !next, atau Kode Sesi-nya.",
       ],
       example: ["!next"],
-      tip: "Kode Sesi bisa dipakai siapa saja di grup, tidak hanya yang memulai pencarian.",
+      tip: "Kode Sesi bisa dipakai siapa saja di grup.",
     },
     {
       cmd: "!id <kode>",
@@ -290,6 +342,60 @@ const id: Tutorials = {
       ],
       example: ["!lupain"],
     },
+    {
+      cmd: "!riwayat [nomor]",
+      summary: "Lihat daftar backup obrolan atau baca salah satunya.",
+      steps: [
+        "Backup dibuat otomatis saat kamu pakai !lupain.",
+        "Kirim !riwayat untuk daftarnya, !riwayat <nomor> untuk isinya.",
+      ],
+      example: ["!riwayat", "!riwayat 1"],
+    },
+    {
+      cmd: "!muat <nomor>",
+      summary: "Muat backup obrolan supaya bot ingat lagi.",
+      steps: [
+        "Cek nomornya lewat !riwayat.",
+        "Kirim !muat lalu nomornya, lalu lanjut ngobrol.",
+      ],
+      example: ["!muat 1"],
+    },
+  ],
+
+  learn: [
+    {
+      cmd: "!toefl <mode>",
+      summary: "Latihan bahasa Inggris ala TOEFL, 10 soal per sesi.",
+      steps: [
+        "Pilih mode: vocab, grammar, scramble, synonym, atau reading.",
+        "Jawab A/B/C/D, atau ketik katanya untuk scramble.",
+        "Ketik skip untuk lewati, !toefl stop untuk berhenti.",
+      ],
+      example: ["!toefl vocab", "!toefl reading"],
+      tip: "Hanya yang memulai sesi yang bisa menjawab.",
+    },
+    {
+      cmd: "!jlpt <modul>",
+      summary: "Latihan bahasa Jepang: kana, serta vocab, kanji, bunpou, dan dokkai N5/N4.",
+      steps: [
+        "Kirim !jlpt kana, atau !jlpt n5 vocab.",
+        "Jawab A/B/C/D, atau skip.",
+        "Atur tampilan dengan !jlpt tampilan romaji, jepang, atau bantuan.",
+      ],
+      example: ["!jlpt kana", "!jlpt n4 kanji"],
+      tip: "Masih pilot: terjemahan dan bacaan belum diverifikasi.",
+    },
+    {
+      cmd: "!quiz <kategori> [level]",
+      summary: "Kuis pilihan ganda 10 soal: pelajaran, pengetahuan umum, bendera, dan anime.",
+      steps: [
+        "Kirim !quiz untuk melihat daftar kategori.",
+        "Pilih kategori dan level. Kuis anime dan char tidak pakai level.",
+        "Jawab A/B/C/D, skip, atau !quiz stop.",
+      ],
+      example: ["!quiz matematika", "!quiz ipa 3", "!quiz anime"],
+      tip: "Bisa juga pakai !kuis.",
+    },
   ],
 
   tools: [
@@ -347,13 +453,15 @@ const id: Tutorials = {
 const en: Tutorials = {
   sticker: [
     {
-      cmd: "!s",
-      summary: "Turn any photo, GIF, video, or sticker into a plain sticker with no text.",
+      cmd: "!s [options]",
+      summary: "Turn a photo, GIF, video, or sticker into a sticker without text.",
       steps: [
-        "Send the media with the caption !s.",
-        "Or send the media first, then reply to it with !s.",
+        "Send the media with the caption !s, or reply to it with !s.",
+        "Default ratio is 1:1. Add --16:9, --4:3, or --d (original ratio).",
+        "Want sound? Add --a. Audio comes from the video, or the latest voice note in the chat.",
       ],
-      example: ["!s"],
+      example: ["!s", "!s --d", "!s --a"],
+      tip: "Stickers with sound need the latest WhatsApp. Audio is limited to 10 seconds.",
     },
     {
       cmd: "!meme <text>",
@@ -432,24 +540,45 @@ const en: Tutorials = {
       example: ["!toimg"],
       tip: "For animated stickers, only the first frame is used.",
     },
+    {
+      cmd: "!toraw",
+      summary: "Split a sticker with sound into video and audio.",
+      steps: [
+        "Reply to the sticker with !toraw.",
+      ],
+      example: ["!toraw"],
+    },
+    {
+      cmd: "!tovid",
+      summary: "Turn a sticker with sound into a video.",
+      steps: [
+        "Reply to the sticker with !tovid.",
+      ],
+      example: ["!tovid"],
+    },
+    {
+      cmd: "!tomp3",
+      summary: "Turn a video, voice note, or audio into an MP3.",
+      steps: [
+        "Reply to the media with !tomp3, or send a video captioned !tomp3.",
+      ],
+      example: ["!tomp3"],
+      tip: "Limits: 100MB and 30 minutes.",
+    },
   ],
 
   downloader: [
     {
-      cmd: "!dl <link>",
-      summary:
-        "Download video or audio from YouTube, TikTok, Instagram, Facebook, Bilibili, X/Twitter, and other supported sites.",
+      cmd: "!dl <link> [mp3] [resolution] [doc]",
+      summary: "Download video or audio from YouTube, TikTok, Instagram, Facebook, Bilibili, X/Twitter, and other supported sites.",
       steps: [
-        "Copy the video link.",
-        "Send !dl followed by the link.",
-        "Want audio only or video only? Add mp3 or mp4 after the link. Video is the default.",
-        "If the link turns out to be a photo post (Instagram carousel or TikTok slideshow), the bot sends every photo one by one, plus the music if there is any.",
+        "Send !dl with the link, or reply to a message containing one.",
+        "Add mp3 for audio only. Default is 720p; 1080p, 1440p, and 2160p are available.",
+        "Add doc to receive it as a document.",
+        "For photo posts, all photos are sent automatically.",
       ],
-      example: [
-        "!dl https://youtu.be/xxxxxxxxxxx",
-        "!dl https://youtu.be/xxxxxxxxxxx mp3",
-      ],
-      tip: "File size limit is 95MB.",
+      example: ["!dl https://youtu.be/xxxxxxxxxxx mp3", "!dl https://youtu.be/xxxxxxxxxxx 1080p doc"],
+      tip: "200MB file limit. Above about 90MB it is sent as a document.",
     },
     {
       cmd: "!dlr <link>",
@@ -461,6 +590,16 @@ const en: Tutorials = {
       ],
       example: ["!dlr https://www.instagram.com/p/xxxxxxxxxxx"],
       tip: "Faster than !dl when you already know the link is a photo post. For regular videos or reels, keep using !dl. Facebook posts with only photos aren't supported.",
+    },
+    {
+      cmd: "!dlt <link>",
+      summary: "Download a whole X/Twitter or Threads thread: text, photos, and videos.",
+      steps: [
+        "Send !dlt with the post link.",
+        "The text is combined in order, then the media is sent one by one.",
+      ],
+      example: ["!dlt https://x.com/user/status/xxxxxxxxxxx"],
+      tip: "Up to 20 media per thread, 95MB per file. !thread also works.",
     },
   ],
 
@@ -477,6 +616,15 @@ const en: Tutorials = {
       example: ["!hd", "!hd 2x", "!hd 4x"],
       tip: "If you mistype the scale, the bot replies with the available options.",
     },
+    {
+      cmd: "!rmbg",
+      summary: "Remove an image's background.",
+      steps: [
+        "Send an image captioned !rmbg, or reply to one.",
+        "The result arrives as a PNG document to keep transparency.",
+      ],
+      example: ["!rmbg"],
+    },
   ],
 
   search: [
@@ -484,11 +632,11 @@ const en: Tutorials = {
       cmd: "!img <tag>",
       summary: "Search Safebooru images by tag.",
       steps: [
-        "Send !img followed by the tag. For multiple words, use underscores as in the example.",
-        "If the tag is too broad, the bot shows a list of choices. Reply with the number.",
-        "Every result has a Session Code (a number). Anyone in the group can type it to move on to another image from the same search.",
+        "Send !img with a name; spaces are fine. Separate several characters with commas.",
+        "If a tag list appears, reply with its number.",
+        "Want several at once? Add #count at the end (up to 100; 10 or more arrive as a .zip).",
       ],
-      example: ["!img umamusume", "!img tokai_teio_(umamusume)"],
+      example: ["!img special week", "!img special week, silence suzuka #5"],
     },
     {
       cmd: "!pin <keyword>",
@@ -499,6 +647,17 @@ const en: Tutorials = {
       ],
       example: ["!pin sunset aesthetic", "!pin minimalist bedroom design"],
       tip: "It uses Pinterest's internal search rather than an official API, so it can occasionally fail. Try again in a moment.",
+    },
+    {
+      cmd: "!pixiv <keyword>",
+      summary: "Search Pixiv illustrations (safe mode, adult content is filtered).",
+      steps: [
+        "Send !pixiv with a keyword.",
+        "Continue with !next or the Session Code.",
+        "Add #count at the end to get several at once.",
+      ],
+      example: ["!pixiv special week", "!pixiv landscape #5"],
+      tip: "Not an official API, so it may fail occasionally.",
     },
     {
       cmd: "!gif <keyword>",
@@ -512,13 +671,13 @@ const en: Tutorials = {
     },
     {
       cmd: "!next",
-      summary: "Move on to the next result of your last !img, !pin, or !gif search.",
+      summary: "Get the next result from an !img, !pin, !pixiv, or !gif search.",
       steps: [
-        "Run a search first with !img, !pin, or !gif.",
-        "Type !next, or just type the Session Code.",
+        "Run a search first.",
+        "Type !next, or its Session Code.",
       ],
       example: ["!next"],
-      tip: "Anyone in the group can use the Session Code, not only the person who started the search.",
+      tip: "Anyone in the group can use the Session Code.",
     },
     {
       cmd: "!id <code>",
@@ -613,6 +772,61 @@ const en: Tutorials = {
         "Send !lupain any time you want the bot to forget the earlier conversation.",
       ],
       example: ["!lupain"],
+    },
+    {
+      cmd: "!riwayat [number]",
+      summary: "List your chat backups or read one.",
+      steps: [
+        "A backup is made automatically when you use !forget.",
+        "Send !riwayat for the list, !riwayat <number> to read one.",
+      ],
+      example: ["!riwayat", "!riwayat 1"],
+      tip: "!history also works.",
+    },
+    {
+      cmd: "!muat <number>",
+      summary: "Restore a chat backup so the bot remembers it again.",
+      steps: [
+        "Find the number with !riwayat.",
+        "Send !muat with the number, then keep chatting.",
+      ],
+      example: ["!muat 1"],
+      tip: "!restore and !load also work.",
+    },
+  ],
+
+  learn: [
+    {
+      cmd: "!toefl <mode>",
+      summary: "TOEFL-style English practice, 10 questions per session.",
+      steps: [
+        "Pick a mode: vocab, grammar, scramble, synonym, or reading.",
+        "Answer A/B/C/D, or type the word for scramble.",
+        "Type skip to pass, !toefl stop to quit.",
+      ],
+      example: ["!toefl vocab", "!toefl reading"],
+      tip: "Only the person who started the session can answer.",
+    },
+    {
+      cmd: "!jlpt <module>",
+      summary: "Japanese practice: kana, plus N5/N4 vocab, kanji, bunpou, and dokkai.",
+      steps: [
+        "Send !jlpt kana, or !jlpt n5 vocab.",
+        "Answer A/B/C/D, or skip.",
+        "Change the display with !jlpt tampilan romaji, jepang, or bantuan.",
+      ],
+      example: ["!jlpt kana", "!jlpt n4 kanji"],
+      tip: "Still a pilot: translations and readings are unverified.",
+    },
+    {
+      cmd: "!quiz <category> [level]",
+      summary: "10-question multiple choice: school subjects, general knowledge, flags, and anime.",
+      steps: [
+        "Send !quiz to see the categories.",
+        "Pick a category and level. The anime and char quizzes have no levels.",
+        "Answer A/B/C/D, skip, or !quiz stop.",
+      ],
+      example: ["!quiz matematika", "!quiz ipa 3", "!quiz anime"],
     },
   ],
 
