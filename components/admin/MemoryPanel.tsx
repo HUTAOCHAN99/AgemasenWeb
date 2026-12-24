@@ -18,6 +18,9 @@ export function MemoryPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
   const [data, setData] = useState<Data | null>(null);
   const [row, setRow] = useState<Row | null>(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [version, setVersion] = useState(0); // naik setelah impor supaya tabel dimuat ulang
 
   useEffect(() => {
     fetch("/api/stats", { cache: "no-store" })
@@ -52,7 +55,29 @@ export function MemoryPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [botId, table, page]);
+  }, [botId, table, page, version]);
+
+  async function importSql(file: File) {
+    setNotice(null);
+    if (!/\.sql$/i.test(file.name)) return setNotice({ ok: false, text: a.memImportType });
+    if (file.size > 4 * 1024 * 1024) return setNotice({ ok: false, text: a.memImportSize });
+    const label = bots.find((b) => b.id === botId)?.label ?? botId;
+    if (!window.confirm(`${a.memImportConfirm}\n\n${file.name} → ${label}`)) return;
+    setBusy(true);
+    try {
+      const r = await fetch(query({}), { method: "POST", headers: { "Content-Type": "application/sql" }, body: file });
+      if (r.status === 401) onUnauthorized();
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setNotice({ ok: true, text: a.memImportDone });
+      setPage(1);
+      setVersion((v) => v + 1);
+    } catch (e) {
+      setNotice({ ok: false, text: (e instanceof Error && e.message) || a.memImportFail });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
@@ -62,7 +87,7 @@ export function MemoryPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
         <h1 className="display-h text-[clamp(2rem,5.4vw,3.75rem)]">{a.navMemory}</h1>
         <div className="mt-8 flex flex-wrap items-center gap-2">
           {bots.length > 1 && (
-            <select aria-label="Bot" className={btn + " bg-ag-ink"} value={botId} onChange={(e) => { setBotId(e.target.value); setPage(1); }}>
+            <select aria-label="Bot" className={btn + " bg-ag-ink"} value={botId} onChange={(e) => { setBotId(e.target.value); setPage(1); setNotice(null); }} disabled={busy}>
               {bots.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
             </select>
           )}
@@ -71,8 +96,26 @@ export function MemoryPanel({ onUnauthorized }: { onUnauthorized: () => void }) 
               {n}
             </button>
           ))}
-          <a className={btn + " ml-auto"} href={query({ download: "1" })} download="backup.sql">{a.memDownload}</a>
+          <label className={btn + " ml-auto cursor-pointer focus-within:border-ag-pink" + (busy || !botId ? " pointer-events-none opacity-40" : "")}>
+            {busy ? a.memImporting : a.memImport}
+            <input
+              type="file"
+              accept=".sql"
+              className="sr-only"
+              disabled={busy || !botId}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = ""; // file yang sama bisa dipilih lagi
+                if (file) importSql(file);
+              }}
+            />
+          </label>
+          <a className={btn} href={query({ download: "1" })} download="backup.sql">{a.memDownload}</a>
         </div>
+
+        {notice && (
+          <p role={notice.ok ? "status" : "alert"} className={"mt-4 text-sm " + (notice.ok ? "text-ag-muted" : "text-ag-pink")}>{notice.text}</p>
+        )}
 
         {error ? (
           <p role="alert" className="mt-8 text-sm text-ag-pink">{error}</p>

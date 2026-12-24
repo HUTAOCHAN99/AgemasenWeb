@@ -1,4 +1,4 @@
-// Proxy admin ke /memory dan /backup di bot. Body diteruskan sebagai stream
+// Proxy admin ke /memory, /backup, dan /restore di bot. Body diteruskan sebagai stream
 // supaya backup besar tidak ditampung dulu di server web.
 import auth from "../../../lib/auth.js";
 import bots from "../../../lib/bots.js";
@@ -29,5 +29,37 @@ export async function GET(request: Request) {
     return new Response(r.body, { headers });
   } catch {
     return Response.json({ error: "Bot tidak bisa dihubungi." }, { status: 502 });
+  }
+}
+
+// Vercel menolak body di atas 4,5 MB.
+const MAX_SQL = 4 * 1024 * 1024;
+
+// Impor file .sql: body = isi file mentah, diteruskan ke POST /restore di bot.
+export async function POST(request: Request) {
+  const fail = (error: string, status: number) => Response.json({ error }, { status });
+  if (!auth.isAuthed({ headers: { cookie: request.headers.get("cookie") ?? "" } })) {
+    return fail("Belum login.", 401);
+  }
+  const picked = bots.pickBot(new URL(request.url).searchParams.get("botId"));
+  if (!picked.bot) return fail(picked.error!, picked.code!);
+
+  const sql = await request.arrayBuffer();
+  if (!sql.byteLength) return fail("File kosong.", 400);
+  if (sql.byteLength > MAX_SQL) return fail("File terlalu besar (maksimal 4 MB).", 413);
+
+  try {
+    const r = await bots.botFetch(picked.bot, `/restore?${new URLSearchParams({ botId: picked.bot.id })}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/sql" },
+      body: sql,
+      signal: AbortSignal.timeout(55000),
+    });
+    if (r.status === 404) return fail("Bot belum mendukung impor (endpoint /restore belum ada).", 502);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return fail(d.error || `Bot membalas ${r.status}.`, 502);
+    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return fail("Bot tidak bisa dihubungi atau terlalu lama merespons.", 502);
   }
 }
